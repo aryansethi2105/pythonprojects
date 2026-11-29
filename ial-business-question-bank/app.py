@@ -365,10 +365,21 @@ if st.sidebar.button("Log out", key="logout_btn"):
             st.session_state.pop(k, None)
     st.rerun()
 
+conn = get_conn()
+
+if is_admin:
+    # Fingerprint of the data this process is actually serving. Compare it with
+    # the "copying N questions · M tag links" line from publish.sh to confirm the
+    # live deployment picked up the latest database.
+    n_questions, n_tag_links = conn.execute(
+        "SELECT (SELECT COUNT(*) FROM questions), (SELECT COUNT(*) FROM question_topics)"
+    ).fetchone()
+    st.sidebar.caption(
+        f"Data snapshot: {n_questions} questions · {n_tag_links} tag links"
+    )
+
 st.sidebar.divider()
 st.sidebar.header("Filters")
-
-conn = get_conn()
 
 # Unit visibility. Students only ever see released units; an admin working in
 # the Admin view sees every unit, so they can tag and proofread a unit before
